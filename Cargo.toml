@@ -1,0 +1,33 @@
+[package]
+name = "khoroch"
+version = "1.0.0"
+edition = "2021"
+description = "Khoroch — Simple, fast, offline daily expense tracker in pure Rust"
+
+[lib]
+name = "khoroch"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+eframe = { version = "0.31.1", default-features = false, features = ["glow"] }
+egui = { version = "0.31.1", default-features = false }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+chrono = { version = "0.4", features = ["serde"] }
+parking_lot = "0.12"
+rustybuzz = "0.20"
+ab_glyph = "0.2.32"
+
+[target.'cfg(target_os = "android")'.dependencies]
+eframe = { version = "0.31.1", default-features = false, features = ["glow", "android-native-activity"] }
+winit = { version = "0.30.13", default-features = false, features = ["android-native-activity", "rwh_06"] }
+android-activity = { version = "0.6.0", features = ["native-activity"] }
+jni = "0.21.1"
+ndk-context = "0.1.1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"

@@ -1,0 +1,7 @@
+/target/
+/dist/
+android/*.jks
+*.idsig
+*.log
+.DS_Store
+Thumbs.db

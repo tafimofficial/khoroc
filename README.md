@@ -1,16 +1,23 @@
-# React + Vite
+# খরচ (Khoroch)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+সম্পূর্ণ **Rust** দিয়ে তৈরি, **১০০% অফলাইন**, সুপারফাস্ট এবং ৬০ FPS স্মুথ দৈনন্দিন খরচের হিসাব রাখার Android অ্যাপ।
 
-Currently, two official plugins are available:
+## মূল ফিচার
+- **আজ**: আজকের মোট খরচ, এক নজরে `এ মাস` ও `এ বছর`-এর সামারি, এবং আজকের খরচের তালিকা।
+- **হিসাব**: **দিন | মাস | বছর** ভিত্তিক হিসাব, ক্যালেন্ডার তারিখ পিকার, ক্যাটাগরি বার এবং ১২ মাসের বার চার্ট।
+- **সেটিংস**: ডার্ক/লাইট থিম, বাংলা/English ভাষা, CSV এক্সপোর্ট (`Downloads/Khoroch/khoroch.csv`) এবং সব হিসাব রিসেট।
+- **শুদ্ধ বাংলা রেন্ডারিং**: `rustybuzz` (HarfBuzz OpenType শেপিং) + `ab_glyph` partial-update GPU গ্লিফ অ্যাটলাস।
+- **স্পষ্ট সংখ্যা**: বাংলা সংখ্যার (`০–৯`) জন্য **Google Noto Sans Bengali** এবং লেখার জন্য **Hind Siliguri**।
+- **পূর্ণ প্রাইভেসি**: কোনো ইন্টারনেট বা অতিরিক্ত পারমিশন নেই (`0` permissions)। সব ডেটা ফোনেই নিরাপদভাবে সংরক্ষিত থাকে (`.bak` রোলিং ব্যাকআপ সহ)।
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## ডাউনলোড
+সর্বশেষ `Khoroch.apk` (`arm64-v8a`, Android 7.0+) ডাউনলোড করুন [Releases](https://github.com/tafimofficial/khoroc/releases) পেজ থেকে।
 
-## React Compiler
+## বিল্ড করার নিয়ম
+প্রয়োজন: Rust (`aarch64-linux-android` টার্গেট), `cargo-ndk`, Android SDK (`build-tools 35.0.0`, `platforms/android-35`, NDK), JDK 21, এবং Python 3।
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build_apk.ps1 -Abi arm64-v8a
+```
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+সাইনড APK তৈরি হবে `dist\Khoroch.apk`-এ।
