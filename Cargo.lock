@@ -1022,7 +1022,7 @@ dependencies = [
 
 [[package]]
 name = "khoroch"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "ab_glyph",
  "android-activity",
@@ -1030,7 +1030,6 @@ dependencies = [
  "eframe",
  "egui",
  "jni 0.21.1",
- "ndk-context",
  "parking_lot",
  "rustybuzz",
  "serde",

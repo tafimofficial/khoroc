@@ -10,6 +10,9 @@ pub mod ui;
 #[cfg(target_os = "android")]
 #[no_mangle]
 fn android_main(app: winit::platform::android::activity::AndroidApp) {
+    // Store the REAL MainActivity global ref (android-activity 0.6 puts Application in ndk_context!)
+    bridge::init_android(app.vm_as_ptr(), app.activity_as_ptr());
+
     let data_dir = app
         .internal_data_path()
         .map(|p| p.to_path_buf())

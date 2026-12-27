@@ -169,10 +169,15 @@ public class MainActivity extends NativeActivity {
                     .setNegativeButton("বাতিল", null)
                     .create();
 
+            if (dlg.getWindow() != null) {
+                dlg.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+            }
             dlg.setOnShowListener(di -> {
                 et.requestFocus();
-                InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
-                if (imm != null) imm.showSoftInput(et, InputMethodManager.SHOW_IMPLICIT);
+                et.postDelayed(() -> {
+                    InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                    if (imm != null) imm.showSoftInput(et, InputMethodManager.SHOW_IMPLICIT);
+                }, 120);
             });
             dlg.show();
         });

@@ -1,6 +1,6 @@
 [package]
 name = "khoroch"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 description = "Khoroch — Simple, fast, offline daily expense tracker in pure Rust"
 
@@ -23,7 +23,6 @@ eframe = { version = "0.31.1", default-features = false, features = ["glow", "an
 winit = { version = "0.30.13", default-features = false, features = ["android-native-activity", "rwh_06"] }
 android-activity = { version = "0.6.0", features = ["native-activity"] }
 jni = "0.21.1"
-ndk-context = "0.1.1"
 
 [profile.release]
 opt-level = 3

@@ -109,6 +109,7 @@ pub struct KhorochApp {
     rep_month: u32,
 
     insets: SafeInsets,
+    insets_timer: f32,
     last_frame: Instant,
 
     scroll_today: Scroller,
@@ -146,6 +147,7 @@ impl KhorochApp {
             rep_year: today.year(),
             rep_month: today.month(),
             insets: SafeInsets::default(),
+            insets_timer: 0.0,
             last_frame: Instant::now(),
             scroll_today: Scroller::default(),
             scroll_report: Scroller::default(),
@@ -209,8 +211,10 @@ impl KhorochApp {
         });
     }
 
-    fn process_events(&mut self) {
-        for ev in drain_events() {
+    fn process_events(&mut self) -> bool {
+        let evs = drain_events();
+        let had = !evs.is_empty();
+        for ev in evs {
             match ev {
                 BridgeEvent::TextInputResult { tag, value } => {
                     if tag == "note" {
@@ -220,6 +224,7 @@ impl KhorochApp {
                 BridgeEvent::ExportMessage { msg } => self.show_toast(&msg, None),
             }
         }
+        had
     }
 }
 
@@ -229,11 +234,15 @@ impl eframe::App for KhorochApp {
         let dt = (now - self.last_frame).as_secs_f32().clamp(0.001, 0.05);
         self.last_frame = now;
 
-        self.insets = safe_insets(ctx.pixels_per_point());
-        self.process_events();
+        self.insets_timer -= dt;
+        if self.insets_timer <= 0.0 {
+            self.insets = safe_insets(ctx.pixels_per_point());
+            self.insets_timer = 0.5;
+        }
+        let had_events = self.process_events();
         self.rebuild_cache_if_needed();
 
-        let mut anim = false;
+        let mut anim = had_events;
         anim |= smooth_towards(&mut self.add_t, if self.add_open { 1.0 } else { 0.0 }, 16.0, dt);
         if let Some(t) = &mut self.toast {
             t.timer -= dt;

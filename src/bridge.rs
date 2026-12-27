@@ -48,14 +48,26 @@ mod imp {
     use super::{push_event, BridgeEvent, HapticKind, SafeInsets};
     use jni::objects::{JClass, JObject, JString, JValue};
     use jni::JNIEnv;
+    use std::ffi::c_void;
+    use std::sync::OnceLock;
+
+    static ANDROID_HANDLES: OnceLock<(usize, usize)> = OnceLock::new();
+
+    pub fn init_android(vm: *mut c_void, activity: *mut c_void) {
+        let _ = ANDROID_HANDLES.set((vm as usize, activity as usize));
+    }
 
     fn with_activity<R, F: FnOnce(&mut JNIEnv, &JObject) -> Result<R, jni::errors::Error>>(f: F) -> Option<R> {
-        let ctx = ndk_context::android_context();
-        let vm = unsafe { jni::JavaVM::from_raw(ctx.vm().cast()) }.ok()?;
+        let &(vm_ptr, act_ptr) = ANDROID_HANDLES.get()?;
+        if vm_ptr == 0 || act_ptr == 0 {
+            return None;
+        }
+        let vm = unsafe { jni::JavaVM::from_raw(vm_ptr as *mut jni::sys::JavaVM) }.ok()?;
         let mut env = vm.attach_current_thread().ok()?;
-        let activity = unsafe { JObject::from_raw(ctx.context().cast()) };
+        let activity = unsafe { JObject::from_raw(act_ptr as jni::sys::jobject) };
         let res = f(&mut env, &activity);
         if env.exception_check().unwrap_or(false) {
+            let _ = env.exception_describe();
             let _ = env.exception_clear();
         }
         std::mem::forget(activity);
@@ -171,6 +183,7 @@ mod imp {
 #[cfg(not(target_os = "android"))]
 mod imp {
     use super::{HapticKind, SafeInsets};
+    pub fn init_android(_vm: *mut std::ffi::c_void, _activity: *mut std::ffi::c_void) {}
     pub fn safe_insets(_ppp: f32) -> SafeInsets { SafeInsets::default() }
     pub fn haptic(_kind: HapticKind) {}
     pub fn set_system_bars_dark(_dark_theme: bool) {}
@@ -179,4 +192,4 @@ mod imp {
     pub fn keep_data_dir() -> std::path::PathBuf { std::env::temp_dir().join("khoroch_desktop") }
 }
 
-pub use imp::{haptic, keep_data_dir, open_text_prompt, safe_insets, set_system_bars_dark, share_text};
+pub use imp::{haptic, init_android, keep_data_dir, open_text_prompt, safe_insets, set_system_bars_dark, share_text};
